@@ -241,12 +241,18 @@ class StatArb(ControllerBase):
         """
         if position.amount > Decimal("0"):
             # Close position
+            price = self.market_data_provider.get_price_by_type(
+                connector_name=position.connector_name,
+                trading_pair=position.trading_pair,
+                price_type=PriceType.MidPrice
+            )
             config = OrderExecutorConfig(
                 timestamp=self.market_data_provider.time(),
                 connector_name=position.connector_name,
                 trading_pair=position.trading_pair,
                 side=TradeType.BUY if position.side == TradeType.SELL else TradeType.SELL,
                 amount=position.amount,
+                price=price,
                 position_action=PositionAction.CLOSE,
                 execution_strategy=ExecutionStrategy.MARKET,
                 leverage=self.config.leverage,
